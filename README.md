@@ -1,20 +1,20 @@
-
 # Projekat SV
 
-Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Računarska Grafika 
+Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Računarska Grafika
 
 
 ## Implementacije
 
-* Shaderi u odvojenim fajlovima sa klasom za laksi rad
+* Shaderi u odvojenim fajlovima sa klasom za lakši rad
 
-* Crna pozadina beli kvadrat
+* Crna pozadina, četiri kvadranta sa različitim teksturama
 
-* Shift + K + (r | g | b) menjau boju K-tog kvadranta na odgovarajucu boju
+* Shift + K + (r | g | b) menja boju K-tog kvadranta na odgovarajuću boju
 
-* Shift + K + t ukljucuje (iskljucuje) mesanje teksture K-tog kvadranta sa bojom tog kvadranta 
+* Shift + K + t uključuje (isključuje) mešanje teksture K-tog kvadranta sa bojom tog kvadranta
+
+* F menja način filtriranja svih tekstura (GL_LINEAR / GL_NEAREST)
+
+* Automatska rekompilacija šejdera: kada se .vs ili .fs fajl promeni na disku, šejder se ponovo kompajlira i linkuje. Ako novi kod ima grešku, ostaje prethodni šejder
 
 * Esc gasi aplikaciju
-
-
-

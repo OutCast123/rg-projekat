@@ -7,6 +7,8 @@
 Shader::Shader(const std::string &vertexPath, const std::string &fragmentPath)
     : vertexPath(vertexPath), fragmentPath(fragmentPath) {
     ID = build(vertexPath, fragmentPath);
+    vsTime = getTime(vertexPath);
+    fsTime = getTime(fragmentPath);
 }
 
 Shader::~Shader() {
@@ -17,6 +19,32 @@ Shader::~Shader() {
 
 void Shader::use() const {
     glUseProgram(ID);
+}
+
+std::filesystem::file_time_type Shader::getTime(const std::string &path) {
+    std::error_code ec;
+    auto t = std::filesystem::last_write_time(path, ec);
+    if (ec) return std::filesystem::file_time_type::min();
+    return t;
+}
+
+bool Shader::reloadIfChanged() {
+    auto vt = getTime(vertexPath);
+    auto ft = getTime(fragmentPath);
+    if (vt == vsTime && ft == fsTime) return false;
+
+    vsTime = vt;
+    fsTime = ft;
+
+    unsigned int noviID = build(vertexPath, fragmentPath);
+    if (noviID == 0) {
+        std::cout << "Greska u kodu novog sejdera\n";
+        return false;
+    }
+
+    glDeleteProgram(ID);
+    ID = noviID;
+    return true;
 }
 
 void Shader::setInt(const std::string &name, int value) const {
