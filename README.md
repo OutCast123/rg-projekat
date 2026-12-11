@@ -20,3 +20,5 @@ Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Račun
 * Esc gasi aplikaciju
 
 * Postavljanje kvadranata preko model matrice
+
+* Crtanje X, Y, Z osa pomoću linija

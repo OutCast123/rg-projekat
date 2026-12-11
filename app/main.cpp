@@ -9,10 +9,12 @@
 #include "Kvadrant.hpp"
 #include "Shader.hpp"
 #include "Teksture.hpp"
+#include <glm/gtc/matrix_transform.hpp>
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
 void crtaj(const Shader &shader, const std::vector<Texture> &teksture);
+void crtajOse(const Shader &shader);
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -100,6 +102,31 @@ int main() {
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
 
+        float ose[] = {
+                -10.0f, 0.0f, 0.0f,
+                10.0f, 0.0f, 0.0f,
+                0.0f, -10.0f, 0.0f,
+                0.0f, 10.0f, 0.0f,
+                0.0f, 0.0f, -10.0f,
+                0.0f, 0.0f, 10.0f,
+        };
+
+        unsigned int VBOose, VAOose;
+
+        glGenVertexArrays(1, &VAOose);
+        glBindVertexArray(VAOose);
+
+        glGenBuffers(1, &VBOose);
+        glBindBuffer(GL_ARRAY_BUFFER, VBOose);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(ose), ose, GL_STATIC_DRAW);
+
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
+        glEnableVertexAttribArray(0);
+
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
+
+
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
             processInput(window);
@@ -124,8 +151,14 @@ int main() {
             glClear(GL_COLOR_BUFFER_BIT);
 
             shader.use();
+            shader.setMat4("view", glm::lookAt(glm::vec3(2.0f, 2.0f, 3.0f), glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f)));
+            shader.setMat4("projection", glm::perspective(glm::radians(45.0f), (float) SCR_WIDTH / (float) SCR_HEIGHT, 0.1f, 100.0f));
+
             glBindVertexArray(VAO);
             crtaj(shader, teksture);
+
+            glBindVertexArray(VAOose);
+            crtajOse(shader);
 
             glfwSwapBuffers(window);
         }
@@ -133,6 +166,8 @@ int main() {
         glDeleteVertexArrays(1, &VAO);
         glDeleteBuffers(1, &VBO);
         glDeleteBuffers(1, &EBO);
+        glDeleteVertexArrays(1, &VAOose);
+        glDeleteBuffers(1, &VBOose);
     }
 
     glfwTerminate();
@@ -218,4 +253,19 @@ void crtaj(const Shader &shader, const std::vector<Texture> &teksture) {
     shader.setFloat("useTexture", g_kvadranti[3].getTextureFactor());
     teksture[3].bind(0);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}
+
+void crtajOse(const Shader &shader) {
+    glLineWidth(10.0f);
+    shader.setMat4("model", glm::mat4(1.0f));
+    shader.setFloat("useTexture", 0.0f);
+
+    shader.setVec4("ourColor", 1.0f, 0.0f, 0.0f, 1.0f);
+    glDrawArrays(GL_LINES, 0, 2);
+
+    shader.setVec4("ourColor", 0.0f, 1.0f, 0.0f, 1.0f);
+    glDrawArrays(GL_LINES, 2, 2);
+
+    shader.setVec4("ourColor", 0.0f, 0.0f, 1.0f, 1.0f);
+    glDrawArrays(GL_LINES, 4, 2);
 }
