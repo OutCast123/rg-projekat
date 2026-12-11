@@ -34,6 +34,7 @@ public:
     void setVec2(const std::string &name, float x, float y) const;
     void setVec4(const std::string &name, float x, float y, float z, float w) const;
     void setVec4(const std::string &name, const glm::vec3 &v, float w) const;
+    void setMat4(const std::string &name, const glm::mat4 &m) const;
 
     unsigned int ID = 0;
 };

@@ -18,3 +18,5 @@ Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Račun
 * Automatska rekompilacija šejdera: kada se .vs ili .fs fajl promeni na disku, šejder se ponovo kompajlira i linkuje. Ako novi kod ima grešku, ostaje prethodni šejder
 
 * Esc gasi aplikaciju
+
+* Postavljanje kvadranata preko model matrice

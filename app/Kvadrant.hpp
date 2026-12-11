@@ -9,6 +9,7 @@ public:
     void setColor(const glm::vec3 &c);
     glm::vec3 getColor() const;
     glm::vec2 getOffset() const;
+    glm::mat4 getModel() const;
     void setUseTexture(bool u);
     bool getUseTexture() const;
     void setTextureFactor(float f);

@@ -21,10 +21,10 @@ bool g_linear = true;
 bool g_promeniFilter = false;
 
 std::vector<Kvadrant> g_kvadranti = {
-        Kvadrant({0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}),
-        Kvadrant({0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}),
-        Kvadrant({0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}),
-        Kvadrant({0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}),
+        Kvadrant({0.5f, 0.5f}, {1.0f, 1.0f, 1.0f}),
+        Kvadrant({-0.5f, 0.5f}, {1.0f, 1.0f, 1.0f}),
+        Kvadrant({-0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}),
+        Kvadrant({0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}),
 };
 
 int main() {
@@ -68,32 +68,14 @@ int main() {
         shader.setInt("tekstura", 0);
 
         float vertices[] = {
-                0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-                1.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-
-                -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                -1.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-                0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-
-                -1.0f, -1.0f, 0.0f, 0.0f, 0.0f,
-                0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
-                -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                0.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-
-                0.0f, -1.0f, 0.0f, 0.0f, 0.0f,
-                1.0f, -1.0f, 0.0f, 1.0f, 0.0f,
-                0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+            -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
+            0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+            -0.5f, 0.5f, 0.0f, 0.0f, 1.0f,
+            0.5f, 0.5f, 0.0f, 1.0f, 1.0f,
         };
 
         unsigned indices[] = {
-                0, 1, 3, 0, 2, 3,
-                4, 5, 7, 4, 6, 7,
-                8, 9, 11, 8, 10, 11,
-                12, 13, 15, 12, 14, 15
+            0, 1, 3, 0, 2, 3
         };
 
         unsigned int VBO, VAO, EBO;
@@ -213,23 +195,27 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
 }
 
 void crtaj(const Shader &shader, const std::vector<Texture> &teksture) {
+    shader.setMat4("model", g_kvadranti[0].getModel());
     shader.setVec4("ourColor", g_kvadranti[0].getColor(), 1.0f);
     shader.setFloat("useTexture", g_kvadranti[0].getTextureFactor());
     teksture[0].bind(0);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
+    shader.setMat4("model", g_kvadranti[1].getModel());
     shader.setVec4("ourColor", g_kvadranti[1].getColor(), 1.0f);
     shader.setFloat("useTexture", g_kvadranti[1].getTextureFactor());
     teksture[1].bind(0);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void *) (6 * sizeof(unsigned int)));
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
+    shader.setMat4("model", g_kvadranti[2].getModel());
     shader.setVec4("ourColor", g_kvadranti[2].getColor(), 1.0f);
     shader.setFloat("useTexture", g_kvadranti[2].getTextureFactor());
     teksture[2].bind(0);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void *) (12 * sizeof(unsigned int)));
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
+    shader.setMat4("model", g_kvadranti[3].getModel());
     shader.setVec4("ourColor", g_kvadranti[3].getColor(), 1.0f);
     shader.setFloat("useTexture", g_kvadranti[3].getTextureFactor());
     teksture[3].bind(0);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, (void *) (18 * sizeof(unsigned int)));
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
