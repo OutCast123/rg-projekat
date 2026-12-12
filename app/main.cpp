@@ -9,10 +9,12 @@
 #include "Kvadrant.hpp"
 #include "Shader.hpp"
 #include "Teksture.hpp"
+#include "Kamera.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
+void mouse_callback(GLFWwindow *window, double xpos, double ypos);
 void crtaj(const Shader &shader, const std::vector<Texture> &teksture);
 void crtajOse(const Shader &shader);
 void crtajRavan(const Shader &shader);
@@ -24,6 +26,12 @@ const unsigned int SCR_HEIGHT = 600;
 
 bool g_linear = true;
 bool g_promeniFilter = false;
+
+Kamera g_kamera(glm::vec3(2.0f, 2.0f, 3.0f), -123.7f, -29.0f);
+float g_deltaTime = 0.0f;
+double g_poslednjiX = 0.0;
+double g_poslednjiY = 0.0;
+bool g_prviMis = true;
 
 std::vector<Kvadrant> g_kvadranti = {
         Kvadrant({0.5f, 0.5f}, {1.0f, 1.0f, 1.0f}),
@@ -49,6 +57,8 @@ int main() {
     }
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+    glfwSetCursorPosCallback(window, mouse_callback);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     if (!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress)) {
         std::cout << "Failed to initialize GLAD" << std::endl;
         glfwTerminate();
@@ -218,6 +228,10 @@ int main() {
 
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
+            static double poslednjiFrejm = 0.0;
+            double trenutniFrejm = glfwGetTime();
+            g_deltaTime = (float) (trenutniFrejm - poslednjiFrejm);
+            poslednjiFrejm = trenutniFrejm;
             processInput(window);
 
             if (g_promeniFilter) {
@@ -240,7 +254,7 @@ int main() {
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
             shader.use();
-            shader.setMat4("view", glm::lookAt(glm::vec3(2.0f, 2.0f, 3.0f), glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f)));
+            shader.setMat4("view", g_kamera.getView());
             shader.setMat4("projection", glm::perspective(glm::radians(45.0f), (float) SCR_WIDTH / (float) SCR_HEIGHT, 0.1f, 100.0f));
 
             glBindVertexArray(VAO);
@@ -279,6 +293,13 @@ void processInput(GLFWwindow *window) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
         glfwSetWindowShouldClose(window, true);
     }
+
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) g_kamera.pomeri(Smer::Napred, g_deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) g_kamera.pomeri(Smer::Nazad, g_deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) g_kamera.pomeri(Smer::Levo, g_deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) g_kamera.pomeri(Smer::Desno, g_deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) g_kamera.pomeri(Smer::Gore, g_deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) g_kamera.pomeri(Smer::Dole, g_deltaTime);
 
     bool shift = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
                  glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
@@ -404,7 +425,7 @@ void crtajKocke(const Shader &shader, const std::vector<Texture> &teksture) {
     float uglovi[4] = {20.0f, 45.0f, -30.0f, 60.0f};
 
     for (int i = 0; i < 4; i++) {
-        glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(pozicije[i].x, velicine[i] / 2.0f, pozicije[i].y));
+        glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(pozicije[i].x, velicine[i] / 2.0f+0.001f, pozicije[i].y)); 
         model = glm::rotate(model, glm::radians(uglovi[i]), glm::vec3(0.0f, 1.0f, 0.0f));
         model = glm::scale(model, glm::vec3(velicine[i]));
 
@@ -414,4 +435,19 @@ void crtajKocke(const Shader &shader, const std::vector<Texture> &teksture) {
         teksture[i].bind(0);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
     }
+}
+
+void mouse_callback(GLFWwindow *window, double xpos, double ypos) {
+    if (g_prviMis) {
+        g_poslednjiX = xpos;
+        g_poslednjiY = ypos;
+        g_prviMis = false;
+    }
+
+    float dx = (float) (xpos - g_poslednjiX);
+    float dy = (float) (g_poslednjiY - ypos);
+    g_poslednjiX = xpos;
+    g_poslednjiY = ypos;
+
+    g_kamera.rotiraj(dx, dy);
 }

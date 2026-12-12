@@ -26,3 +26,5 @@ Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Račun
 * Crtanje X, Y ravni kao poluprozirne popunjene površine, ograničene na [-2.0, 2.0]
 
 * Postavljene 4 teksturisane kocke
+
+* Slobodno kretanje po sceni: WASD, Space, Ctrl i pogled mišem, klasa Kamera
