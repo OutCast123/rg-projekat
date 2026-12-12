@@ -22,3 +22,5 @@ Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Račun
 * Postavljanje kvadranata preko model matrice
 
 * Crtanje X, Y, Z osa pomoću linija
+
+* Crtanje X, Y ravni kao poluprozirne popunjene površine, ograničene na [-2.0, 2.0]

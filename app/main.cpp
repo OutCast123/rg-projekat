@@ -15,6 +15,7 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
 void crtaj(const Shader &shader, const std::vector<Texture> &teksture);
 void crtajOse(const Shader &shader);
+void crtajRavan(const Shader &shader);
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -126,6 +127,29 @@ int main() {
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
 
+        float ravan[] = {
+            -2.0f, -2.0f, 0.0f,
+            2.0f, -2.0f, 0.0f,
+            2.0f, 2.0f, 0.0f,
+            -2.0f, -2.0f, 0.0f,
+            2.0f, 2.0f, 0.0f,
+            -2.0f, 2.0f, 0.0f,
+        };
+
+        unsigned int VBOravan, VAOravan;
+
+        glGenVertexArrays(1, &VAOravan);
+        glBindVertexArray(VAOravan);
+
+        glGenBuffers(1, &VBOravan);
+        glBindBuffer(GL_ARRAY_BUFFER, VBOravan);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(ravan), ravan, GL_STATIC_DRAW);
+
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
+        glEnableVertexAttribArray(0);
+
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
 
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
@@ -157,6 +181,9 @@ int main() {
             glBindVertexArray(VAO);
             crtaj(shader, teksture);
 
+            glBindVertexArray(VAOravan);
+            crtajRavan(shader);
+
             glBindVertexArray(VAOose);
             crtajOse(shader);
 
@@ -168,6 +195,8 @@ int main() {
         glDeleteBuffers(1, &EBO);
         glDeleteVertexArrays(1, &VAOose);
         glDeleteBuffers(1, &VBOose);
+        glDeleteVertexArrays(1, &VAOravan);
+        glDeleteBuffers(1, &VBOravan);
     }
 
     glfwTerminate();
@@ -268,4 +297,16 @@ void crtajOse(const Shader &shader) {
 
     shader.setVec4("ourColor", 0.0f, 0.0f, 1.0f, 1.0f);
     glDrawArrays(GL_LINES, 4, 2);
+}
+
+void crtajRavan(const Shader &shader) {
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    shader.setMat4("model", glm::mat4(1.0f));
+    shader.setFloat("useTexture", 0.0f);
+    shader.setVec4("ourColor", 0.6f, 0.6f, 0.6f, 0.4f);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    glDisable(GL_BLEND);
 }
