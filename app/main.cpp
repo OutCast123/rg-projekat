@@ -17,6 +17,7 @@ void crtaj(const Shader &shader, const std::vector<Texture> &teksture);
 void crtajOse(const Shader &shader);
 void crtajRavan(const Shader &shader);
 void crtajPod(const Shader &shader, const std::vector<Texture> &teksture);
+void crtajKocke(const Shader &shader, const std::vector<Texture> &teksture);
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -152,6 +153,69 @@ int main() {
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
 
+        float kocka[] = {
+            -0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
+            0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
+            0.5f, 0.5f, 0.5f, 1.0f, 1.0f,
+            -0.5f, 0.5f, 0.5f, 0.0f, 1.0f,
+
+            0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
+            -0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
+            -0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
+            0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
+
+            -0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
+            -0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
+            -0.5f, 0.5f, 0.5f, 1.0f, 1.0f,
+            -0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
+
+            0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
+            0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
+            0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
+            0.5f, 0.5f, 0.5f, 0.0f, 1.0f,
+
+            -0.5f, 0.5f, 0.5f, 0.0f, 0.0f,
+            0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
+            0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
+            -0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
+
+            -0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
+            0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
+            0.5f, -0.5f, 0.5f, 1.0f, 1.0f,
+            -0.5f, -0.5f, 0.5f, 0.0f, 1.0f,
+        };
+
+        unsigned indicesKocke[] = {
+            0, 1, 2, 2, 3, 0,
+            4, 5, 6, 6, 7, 4,
+            8, 9, 10, 10, 11, 8,
+            12, 13, 14, 14, 15, 12,
+            16, 17, 18, 18, 19, 16,
+            20, 21, 22, 22, 23, 20
+        };
+
+        unsigned int VBOkocka, VAOkocka, EBOkocka;
+
+        glGenVertexArrays(1, &VAOkocka);
+        glBindVertexArray(VAOkocka);
+
+        glGenBuffers(1, &VBOkocka);
+        glBindBuffer(GL_ARRAY_BUFFER, VBOkocka);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(kocka), kocka, GL_STATIC_DRAW);
+
+        glGenBuffers(1, &EBOkocka);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBOkocka);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indicesKocke), indicesKocke, GL_STATIC_DRAW);
+
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *) 0);
+        glEnableVertexAttribArray(0);
+
+        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *) (3 * sizeof(float)));
+        glEnableVertexAttribArray(1);
+
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
+
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
             processInput(window);
@@ -183,6 +247,9 @@ int main() {
             crtajPod(shader, teksture);
             crtaj(shader, teksture);
 
+            glBindVertexArray(VAOkocka);
+            crtajKocke(shader, teksture);
+
             glBindVertexArray(VAOravan);
             crtajRavan(shader);
 
@@ -199,6 +266,9 @@ int main() {
         glDeleteBuffers(1, &VBOose);
         glDeleteVertexArrays(1, &VAOravan);
         glDeleteBuffers(1, &VBOravan);
+        glDeleteVertexArrays(1, &VAOkocka);
+        glDeleteBuffers(1, &VBOkocka);
+        glDeleteBuffers(1, &EBOkocka);
     }
 
     glfwTerminate();
@@ -326,4 +396,22 @@ void crtajPod(const Shader &shader, const std::vector<Texture> &teksture) {
     shader.setFloat("useTexture", 1.0f);
     teksture[0].bind(0);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}
+
+void crtajKocke(const Shader &shader, const std::vector<Texture> &teksture) {
+    glm::vec2 pozicije[4] = {{-2.0f, -1.5f}, {2.0f, -1.5f}, {-1.8f, 1.5f}, {1.8f, 1.5f}};
+    float velicine[4] = {0.8f, 1.2f, 1.0f, 0.6f};
+    float uglovi[4] = {20.0f, 45.0f, -30.0f, 60.0f};
+
+    for (int i = 0; i < 4; i++) {
+        glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(pozicije[i].x, velicine[i] / 2.0f, pozicije[i].y));
+        model = glm::rotate(model, glm::radians(uglovi[i]), glm::vec3(0.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(velicine[i]));
+
+        shader.setMat4("model", model);
+        shader.setVec4("ourColor", 1.0f, 1.0f, 1.0f, 1.0f);
+        shader.setFloat("useTexture", 1.0f);
+        teksture[i].bind(0);
+        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+    }
 }
