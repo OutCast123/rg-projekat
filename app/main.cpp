@@ -16,6 +16,7 @@ void processInput(GLFWwindow *window);
 void crtaj(const Shader &shader, const std::vector<Texture> &teksture);
 void crtajOse(const Shader &shader);
 void crtajRavan(const Shader &shader);
+void crtajPod(const Shader &shader, const std::vector<Texture> &teksture);
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -52,7 +53,7 @@ int main() {
         glfwTerminate();
         return -1;
     }
-
+        glEnable(GL_DEPTH_TEST);
     {
         Shader shader("./app/shaders/vertex.vs", "./app/shaders/fragment.fs");
         if (!shader.isValid()) {
@@ -172,13 +173,14 @@ int main() {
             }
 
             glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            glClear(GL_COLOR_BUFFER_BIT);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
             shader.use();
             shader.setMat4("view", glm::lookAt(glm::vec3(2.0f, 2.0f, 3.0f), glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f)));
             shader.setMat4("projection", glm::perspective(glm::radians(45.0f), (float) SCR_WIDTH / (float) SCR_HEIGHT, 0.1f, 100.0f));
 
             glBindVertexArray(VAO);
+            crtajPod(shader, teksture);
             crtaj(shader, teksture);
 
             glBindVertexArray(VAOravan);
@@ -285,6 +287,7 @@ void crtaj(const Shader &shader, const std::vector<Texture> &teksture) {
 }
 
 void crtajOse(const Shader &shader) {
+    glDisable(GL_DEPTH_TEST);
     glLineWidth(10.0f);
     shader.setMat4("model", glm::mat4(1.0f));
     shader.setFloat("useTexture", 0.0f);
@@ -297,16 +300,30 @@ void crtajOse(const Shader &shader) {
 
     shader.setVec4("ourColor", 0.0f, 0.0f, 1.0f, 1.0f);
     glDrawArrays(GL_LINES, 4, 2);
+    glEnable(GL_DEPTH_TEST);
 }
 
 void crtajRavan(const Shader &shader) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
 
-    shader.setMat4("model", glm::mat4(1.0f));
+    shader.setMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.001f)));
     shader.setFloat("useTexture", 0.0f);
     shader.setVec4("ourColor", 0.6f, 0.6f, 0.6f, 0.4f);
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
+    glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
+}
+
+void crtajPod(const Shader &shader, const std::vector<Texture> &teksture) {
+    glm::mat4 model = glm::rotate(glm::mat4(1.0f), glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::scale(model, glm::vec3(6.0f, 6.0f, 1.0f));
+
+    shader.setMat4("model", model);
+    shader.setVec4("ourColor", 1.0f, 1.0f, 1.0f, 1.0f);
+    shader.setFloat("useTexture", 1.0f);
+    teksture[0].bind(0);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
