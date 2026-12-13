@@ -29,4 +29,4 @@ Projekat studenta Strahinje Vasiljevic broj indeksa mi121/2024 za predmet Račun
 
 * Slobodno kretanje po sceni: WASD, Space, Ctrl i pogled mišem, klasa Kamera
 
-*Dodato zaključavanje kamere na pod pritiskom C ograničeno na iscrtani pod
+*Dodato zaključavanje kamere na pod pritiskom C ograničeno na iscrtani pod i zabranjen ulazak u kocke
