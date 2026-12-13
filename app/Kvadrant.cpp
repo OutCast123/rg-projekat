@@ -1,7 +1,9 @@
 #include "Kvadrant.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
-Kvadrant::Kvadrant(glm::vec2 offset, glm::vec3 color) : offset(offset), color(color) {}
+Kvadrant::Kvadrant(glm::vec2 offset, glm::vec3 color)
+    : offset(offset)
+    , color(color) {}
 
 void Kvadrant::setColor(const glm::vec3 &c) {
     color = c;

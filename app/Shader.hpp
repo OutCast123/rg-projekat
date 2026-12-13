@@ -1,8 +1,8 @@
 #pragma once
 
+#include <filesystem>
 #include <glad/glad.h>
 #include <glm/glm.hpp>
-#include <filesystem>
 #include <string>
 
 class Shader {
@@ -18,6 +18,7 @@ private:
     static unsigned int compile(GLenum type, const std::string &source, const std::string &name);
     static unsigned int build(const std::string &vsPath, const std::string &fsPath);
     static std::filesystem::file_time_type getTime(const std::string &path);
+
 public:
     Shader(const std::string &vertexPath, const std::string &fragmentPath);
     ~Shader();

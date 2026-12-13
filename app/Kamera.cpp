@@ -3,7 +3,10 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 Kamera::Kamera(glm::vec3 pozicija, float skretanje, float nagib)
-    : pozicija(pozicija), worldUp(0.0f, 1.0f, 0.0f), skretanje(skretanje), nagib(nagib) {
+    : pozicija(pozicija)
+    , worldUp(0.0f, 1.0f, 0.0f)
+    , skretanje(skretanje)
+    , nagib(nagib) {
     azuriraj();
 }
 
@@ -25,6 +28,14 @@ void Kamera::ogranici() {
     if (pozicija.z < -granicaPoda) pozicija.z = -granicaPoda;
 }
 
+bool Kamera::unutarKocke(const glm::vec3 &tacka) const {
+    if (kocke == nullptr) return false;
+    for (const Kocka &k: *kocke) {
+        if (k.unutra(tacka, razmakOdKocke)) return true;
+    }
+    return false;
+}
+
 glm::mat4 Kamera::getView() const {
     return glm::lookAt(pozicija, pozicija + front, up);
 }
@@ -42,8 +53,13 @@ void Kamera::setNaPodu(bool u) {
     if (naPodu) ogranici();
 }
 
+void Kamera::setKocke(const std::vector<Kocka> *k) {
+    kocke = k;
+}
+
 void Kamera::pomeri(Smer smer, float dt) {
     float v = brzina * dt;
+    glm::vec3 staraPozicija = pozicija;
 
     glm::vec3 napred = front;
     if (naPodu) napred = glm::normalize(glm::vec3(front.x, 0.0f, front.z));
@@ -55,7 +71,12 @@ void Kamera::pomeri(Smer smer, float dt) {
     if (!naPodu && smer == Smer::Gore) pozicija += worldUp * v;
     if (!naPodu && smer == Smer::Dole) pozicija -= worldUp * v;
 
-    if (naPodu) ogranici();
+    if (naPodu) {
+        ogranici();
+        if (unutarKocke(pozicija) && !unutarKocke(staraPozicija)) {
+            pozicija = staraPozicija;
+        }
+    }
 }
 
 void Kamera::rotiraj(float dx, float dy) {

@@ -1,8 +1,16 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <vector>
 
-enum class Smer { Napred, Nazad, Levo, Desno, Gore, Dole };
+#include "Kocka.hpp"
+
+enum class Smer { Napred,
+                  Nazad,
+                  Levo,
+                  Desno,
+                  Gore,
+                  Dole };
 
 class Kamera {
 
@@ -19,9 +27,13 @@ private:
     bool naPodu = false;
     float visinaOciju = 0.05f;
     float granicaPoda = 2.9f;
+    float razmakOdKocke = 0.1f;
+    const std::vector<Kocka> *kocke = nullptr;
 
     void azuriraj();
     void ogranici();
+    bool unutarKocke(const glm::vec3 &tacka) const;
+
 public:
     Kamera(glm::vec3 pozicija, float skretanje, float nagib);
 
@@ -29,6 +41,7 @@ public:
     glm::vec3 getPozicija() const;
     bool isNaPodu() const;
     void setNaPodu(bool u);
+    void setKocke(const std::vector<Kocka> *k);
     void pomeri(Smer smer, float dt);
     void rotiraj(float dx, float dy);
 };

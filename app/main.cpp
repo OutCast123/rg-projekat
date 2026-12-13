@@ -1,15 +1,17 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <vector>
 
+#include "Kamera.hpp"
+#include "Kocka.hpp"
 #include "Kvadrant.hpp"
 #include "Shader.hpp"
 #include "Teksture.hpp"
-#include "Kamera.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
@@ -40,6 +42,13 @@ std::vector<Kvadrant> g_kvadranti = {
         Kvadrant({0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}),
 };
 
+std::vector<Kocka> g_kocke = {
+        Kocka({-2.0f, -1.5f}, 0.8f, 20.0f),
+        Kocka({2.0f, -1.5f}, 1.2f, 45.0f),
+        Kocka({-1.8f, 1.5f}, 1.0f, -30.0f),
+        Kocka({1.8f, 1.5f}, 0.6f, 60.0f),
+};
+
 int main() {
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -59,12 +68,14 @@ int main() {
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    g_kamera.setKocke(&g_kocke);
     if (!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress)) {
         std::cout << "Failed to initialize GLAD" << std::endl;
         glfwTerminate();
         return -1;
     }
-        glEnable(GL_DEPTH_TEST);
+    glEnable(GL_DEPTH_TEST);
+
     {
         Shader shader("./app/shaders/vertex.vs", "./app/shaders/fragment.fs");
         if (!shader.isValid()) {
@@ -83,15 +94,30 @@ int main() {
         shader.setInt("tekstura", 0);
 
         float vertices[] = {
-            -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
-            0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
-            -0.5f, 0.5f, 0.0f, 0.0f, 1.0f,
-            0.5f, 0.5f, 0.0f, 1.0f, 1.0f,
+                -0.5f,
+                -0.5f,
+                0.0f,
+                0.0f,
+                0.0f,
+                0.5f,
+                -0.5f,
+                0.0f,
+                1.0f,
+                0.0f,
+                -0.5f,
+                0.5f,
+                0.0f,
+                0.0f,
+                1.0f,
+                0.5f,
+                0.5f,
+                0.0f,
+                1.0f,
+                1.0f,
         };
 
         unsigned indices[] = {
-            0, 1, 3, 0, 2, 3
-        };
+                0, 1, 3, 0, 2, 3};
 
         unsigned int VBO, VAO, EBO;
 
@@ -116,12 +142,24 @@ int main() {
         glBindVertexArray(0);
 
         float ose[] = {
-                -10.0f, 0.0f, 0.0f,
-                10.0f, 0.0f, 0.0f,
-                0.0f, -10.0f, 0.0f,
-                0.0f, 10.0f, 0.0f,
-                0.0f, 0.0f, -10.0f,
-                0.0f, 0.0f, 10.0f,
+                -10.0f,
+                0.0f,
+                0.0f,
+                10.0f,
+                0.0f,
+                0.0f,
+                0.0f,
+                -10.0f,
+                0.0f,
+                0.0f,
+                10.0f,
+                0.0f,
+                0.0f,
+                0.0f,
+                -10.0f,
+                0.0f,
+                0.0f,
+                10.0f,
         };
 
         unsigned int VBOose, VAOose;
@@ -140,12 +178,24 @@ int main() {
         glBindVertexArray(0);
 
         float ravan[] = {
-            -2.0f, -2.0f, 0.0f,
-            2.0f, -2.0f, 0.0f,
-            2.0f, 2.0f, 0.0f,
-            -2.0f, -2.0f, 0.0f,
-            2.0f, 2.0f, 0.0f,
-            -2.0f, 2.0f, 0.0f,
+                -2.0f,
+                -2.0f,
+                0.0f,
+                2.0f,
+                -2.0f,
+                0.0f,
+                2.0f,
+                2.0f,
+                0.0f,
+                -2.0f,
+                -2.0f,
+                0.0f,
+                2.0f,
+                2.0f,
+                0.0f,
+                -2.0f,
+                2.0f,
+                0.0f,
         };
 
         unsigned int VBOravan, VAOravan;
@@ -164,45 +214,140 @@ int main() {
         glBindVertexArray(0);
 
         float kocka[] = {
-            -0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
-            0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
-            0.5f, 0.5f, 0.5f, 1.0f, 1.0f,
-            -0.5f, 0.5f, 0.5f, 0.0f, 1.0f,
+                -0.5f,
+                -0.5f,
+                0.5f,
+                0.0f,
+                0.0f,
+                0.5f,
+                -0.5f,
+                0.5f,
+                1.0f,
+                0.0f,
+                0.5f,
+                0.5f,
+                0.5f,
+                1.0f,
+                1.0f,
+                -0.5f,
+                0.5f,
+                0.5f,
+                0.0f,
+                1.0f,
 
-            0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
-            -0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
-            -0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
-            0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
+                0.5f,
+                -0.5f,
+                -0.5f,
+                0.0f,
+                0.0f,
+                -0.5f,
+                -0.5f,
+                -0.5f,
+                1.0f,
+                0.0f,
+                -0.5f,
+                0.5f,
+                -0.5f,
+                1.0f,
+                1.0f,
+                0.5f,
+                0.5f,
+                -0.5f,
+                0.0f,
+                1.0f,
 
-            -0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
-            -0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
-            -0.5f, 0.5f, 0.5f, 1.0f, 1.0f,
-            -0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
+                -0.5f,
+                -0.5f,
+                -0.5f,
+                0.0f,
+                0.0f,
+                -0.5f,
+                -0.5f,
+                0.5f,
+                1.0f,
+                0.0f,
+                -0.5f,
+                0.5f,
+                0.5f,
+                1.0f,
+                1.0f,
+                -0.5f,
+                0.5f,
+                -0.5f,
+                0.0f,
+                1.0f,
 
-            0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
-            0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
-            0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
-            0.5f, 0.5f, 0.5f, 0.0f, 1.0f,
+                0.5f,
+                -0.5f,
+                0.5f,
+                0.0f,
+                0.0f,
+                0.5f,
+                -0.5f,
+                -0.5f,
+                1.0f,
+                0.0f,
+                0.5f,
+                0.5f,
+                -0.5f,
+                1.0f,
+                1.0f,
+                0.5f,
+                0.5f,
+                0.5f,
+                0.0f,
+                1.0f,
 
-            -0.5f, 0.5f, 0.5f, 0.0f, 0.0f,
-            0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
-            0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
-            -0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
+                -0.5f,
+                0.5f,
+                0.5f,
+                0.0f,
+                0.0f,
+                0.5f,
+                0.5f,
+                0.5f,
+                1.0f,
+                0.0f,
+                0.5f,
+                0.5f,
+                -0.5f,
+                1.0f,
+                1.0f,
+                -0.5f,
+                0.5f,
+                -0.5f,
+                0.0f,
+                1.0f,
 
-            -0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
-            0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
-            0.5f, -0.5f, 0.5f, 1.0f, 1.0f,
-            -0.5f, -0.5f, 0.5f, 0.0f, 1.0f,
+                -0.5f,
+                -0.5f,
+                -0.5f,
+                0.0f,
+                0.0f,
+                0.5f,
+                -0.5f,
+                -0.5f,
+                1.0f,
+                0.0f,
+                0.5f,
+                -0.5f,
+                0.5f,
+                1.0f,
+                1.0f,
+                -0.5f,
+                -0.5f,
+                0.5f,
+                0.0f,
+                1.0f,
         };
 
         unsigned indicesKocke[] = {
-            0, 1, 2, 2, 3, 0,
-            4, 5, 6, 6, 7, 4,
-            8, 9, 10, 10, 11, 8,
-            12, 13, 14, 14, 15, 12,
-            16, 17, 18, 18, 19, 16,
-            20, 21, 22, 22, 23, 20
-        };
+                0, 1, 2, 2, 3, 0,
+                4, 5, 6, 6, 7, 4,
+                8, 9, 10, 10, 11, 8,
+                12, 13, 14, 14, 15, 12,
+                16, 17, 18, 18, 19, 16,
+                20, 21, 22, 22, 23, 20};
 
         unsigned int VBOkocka, VAOkocka, EBOkocka;
 
@@ -237,7 +382,7 @@ int main() {
             if (g_promeniFilter) {
                 g_promeniFilter = false;
                 GLint f = g_linear ? GL_LINEAR : GL_NEAREST;
-                for (auto &t : teksture) t.setFilter(f);
+                for (auto &t: teksture) t.setFilter(f);
             }
 
             static double poslednjaProvera = 0.0;
@@ -308,14 +453,14 @@ void processInput(GLFWwindow *window) {
     bool tPressed = glfwGetKey(window, GLFW_KEY_T) == GLFW_PRESS;
     bool tJustPressed = tPressed && !tWasPressed;
     tWasPressed = tPressed;
-    
+
     static bool cWasPressed = false;
     bool cPressed = glfwGetKey(window, GLFW_KEY_C) == GLFW_PRESS;
     if (cPressed && !cWasPressed) {
         g_kamera.setNaPodu(!g_kamera.isNaPodu());
     }
     cWasPressed = cPressed;
-    
+
     static bool fWasPressed = false;
     bool fPressed = glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS;
     if (fPressed && !fWasPressed) {
@@ -427,16 +572,8 @@ void crtajPod(const Shader &shader, const std::vector<Texture> &teksture) {
 }
 
 void crtajKocke(const Shader &shader, const std::vector<Texture> &teksture) {
-    glm::vec2 pozicije[4] = {{-2.0f, -1.5f}, {2.0f, -1.5f}, {-1.8f, 1.5f}, {1.8f, 1.5f}};
-    float velicine[4] = {0.8f, 1.2f, 1.0f, 0.6f};
-    float uglovi[4] = {20.0f, 45.0f, -30.0f, 60.0f};
-
     for (int i = 0; i < 4; i++) {
-        glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(pozicije[i].x, velicine[i] / 2.0f+0.001f, pozicije[i].y)); 
-        model = glm::rotate(model, glm::radians(uglovi[i]), glm::vec3(0.0f, 1.0f, 0.0f));
-        model = glm::scale(model, glm::vec3(velicine[i]));
-
-        shader.setMat4("model", model);
+        shader.setMat4("model", g_kocke[i].getModel());
         shader.setVec4("ourColor", 1.0f, 1.0f, 1.0f, 1.0f);
         shader.setFloat("useTexture", 1.0f);
         teksture[i].bind(0);

@@ -7,7 +7,7 @@ Texture::Texture(const std::string &path) {
     stbi_set_flip_vertically_on_load(true);
 
     int width = 0, height = 0, channels = 0;
-    
+
     unsigned char *data = stbi_load(path.c_str(), &width, &height, &channels, 4);
     if (!data) {
         std::cout << "ERROR::TEXTURE::LOAD_FAILED: " << path << std::endl;
@@ -33,7 +33,8 @@ Texture::~Texture() {
     }
 }
 
-Texture::Texture(Texture &&other) noexcept : ID(other.ID) {
+Texture::Texture(Texture &&other) noexcept
+    : ID(other.ID) {
     other.ID = 0;
 }
 

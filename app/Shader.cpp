@@ -6,7 +6,8 @@
 #include <sstream>
 
 Shader::Shader(const std::string &vertexPath, const std::string &fragmentPath)
-    : vertexPath(vertexPath), fragmentPath(fragmentPath) {
+    : vertexPath(vertexPath)
+    , fragmentPath(fragmentPath) {
     ID = build(vertexPath, fragmentPath);
     vsTime = getTime(vertexPath);
     fsTime = getTime(fragmentPath);
