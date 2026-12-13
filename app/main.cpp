@@ -255,7 +255,7 @@ int main() {
 
             shader.use();
             shader.setMat4("view", g_kamera.getView());
-            shader.setMat4("projection", glm::perspective(glm::radians(45.0f), (float) SCR_WIDTH / (float) SCR_HEIGHT, 0.1f, 100.0f));
+            shader.setMat4("projection", glm::perspective(glm::radians(45.0f), (float) SCR_WIDTH / (float) SCR_HEIGHT, 0.01f, 100.0f));
 
             glBindVertexArray(VAO);
             crtajPod(shader, teksture);
@@ -308,7 +308,14 @@ void processInput(GLFWwindow *window) {
     bool tPressed = glfwGetKey(window, GLFW_KEY_T) == GLFW_PRESS;
     bool tJustPressed = tPressed && !tWasPressed;
     tWasPressed = tPressed;
-
+    
+    static bool cWasPressed = false;
+    bool cPressed = glfwGetKey(window, GLFW_KEY_C) == GLFW_PRESS;
+    if (cPressed && !cWasPressed) {
+        g_kamera.setNaPodu(!g_kamera.isNaPodu());
+    }
+    cWasPressed = cPressed;
+    
     static bool fWasPressed = false;
     bool fPressed = glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS;
     if (fPressed && !fWasPressed) {

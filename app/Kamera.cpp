@@ -2,19 +2,27 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
-Kamera::Kamera(glm::vec3 pozicija, float yaw, float pitch)
-    : pozicija(pozicija), worldUp(0.0f, 1.0f, 0.0f), yaw(yaw), pitch(pitch) {
+Kamera::Kamera(glm::vec3 pozicija, float skretanje, float nagib)
+    : pozicija(pozicija), worldUp(0.0f, 1.0f, 0.0f), skretanje(skretanje), nagib(nagib) {
     azuriraj();
 }
 
 void Kamera::azuriraj() {
     glm::vec3 smer;
-    smer.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-    smer.y = sin(glm::radians(pitch));
-    smer.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+    smer.x = cos(glm::radians(skretanje)) * cos(glm::radians(nagib));
+    smer.y = sin(glm::radians(nagib));
+    smer.z = sin(glm::radians(skretanje)) * cos(glm::radians(nagib));
     front = glm::normalize(smer);
     right = glm::normalize(glm::cross(front, worldUp));
     up = glm::normalize(glm::cross(right, front));
+}
+
+void Kamera::ogranici() {
+    pozicija.y = visinaOciju;
+    if (pozicija.x > granicaPoda) pozicija.x = granicaPoda;
+    if (pozicija.x < -granicaPoda) pozicija.x = -granicaPoda;
+    if (pozicija.z > granicaPoda) pozicija.z = granicaPoda;
+    if (pozicija.z < -granicaPoda) pozicija.z = -granicaPoda;
 }
 
 glm::mat4 Kamera::getView() const {
@@ -25,20 +33,35 @@ glm::vec3 Kamera::getPozicija() const {
     return pozicija;
 }
 
+bool Kamera::isNaPodu() const {
+    return naPodu;
+}
+
+void Kamera::setNaPodu(bool u) {
+    naPodu = u;
+    if (naPodu) ogranici();
+}
+
 void Kamera::pomeri(Smer smer, float dt) {
     float v = brzina * dt;
-    if (smer == Smer::Napred) pozicija += front * v;
-    if (smer == Smer::Nazad) pozicija -= front * v;
+
+    glm::vec3 napred = front;
+    if (naPodu) napred = glm::normalize(glm::vec3(front.x, 0.0f, front.z));
+
+    if (smer == Smer::Napred) pozicija += napred * v;
+    if (smer == Smer::Nazad) pozicija -= napred * v;
     if (smer == Smer::Levo) pozicija -= right * v;
     if (smer == Smer::Desno) pozicija += right * v;
-    if (smer == Smer::Gore) pozicija += worldUp * v;
-    if (smer == Smer::Dole) pozicija -= worldUp * v;
+    if (!naPodu && smer == Smer::Gore) pozicija += worldUp * v;
+    if (!naPodu && smer == Smer::Dole) pozicija -= worldUp * v;
+
+    if (naPodu) ogranici();
 }
 
 void Kamera::rotiraj(float dx, float dy) {
-    yaw += dx * osetljivost;
-    pitch += dy * osetljivost;
-    if (pitch > 89.0f) pitch = 89.0f;
-    if (pitch < -89.0f) pitch = -89.0f;
+    skretanje += dx * osetljivost;
+    nagib += dy * osetljivost;
+    if (nagib > 89.0f) nagib = 89.0f;
+    if (nagib < -89.0f) nagib = -89.0f;
     azuriraj();
 }
